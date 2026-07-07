@@ -1,0 +1,14 @@
+# Ambienti virtuali Python
+crl/venv/
+api_server/venv/
+__pycache__/
+*.pyc
+
+# File di Log e caricamenti temporanei
+crl/server_pki.log
+api_server/server.log
+api_server/uploaded/
+api_server/uploaded_crls/
+
+# CRITICO: Non caricare MAI la cartella delle chiavi e dei certificati generati!
+crl/pki/
