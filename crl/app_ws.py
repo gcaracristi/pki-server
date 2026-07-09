@@ -8,7 +8,7 @@ from flask import Flask
 from flask_socketio import SocketIO
 
 app = Flask(__name__)
-# CAMBIATO: Forziamo la modalità threading standard, abbandonando eventlet
+# Forziamo la modalità threading standard
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode='threading')
 
 SCRIPT_PATH = os.path.expanduser('~/crl/certificate_automator.sh')
@@ -62,6 +62,18 @@ def handle_start_pki(data=None):
             except OSError:
                 break
             time.sleep(0.01) # Rilascia la CPU per far respirare il socket
+            
+        try:
+            #controllo rapido (timeout 0.05s) per i residui rimasti post-mortem
+            r, _, _ = select.select([fd], [], [], 0.05)
+            if fd in r:
+                binary_data = os.read(fd, 4096)
+                if binary_data:
+                    text_data = binary_data.decode('utf-8', errors='ignore')
+                    socketio.emit('server_output', {'data': text_data})
+        except OSError:
+            pass
+        # =====================================================================
             
         print("[SERVER] Lo script Bash ha terminato l'esecuzione.")
         socketio.emit('server_output', {'data': "\n[SERVER] Script terminato.\n"})
